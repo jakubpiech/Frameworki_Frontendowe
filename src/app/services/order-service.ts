@@ -1,33 +1,33 @@
-import { effect, Service, signal } from '@angular/core';
+import { effect, inject, Service, signal } from '@angular/core';
 import { NewOrder, Order, OrderStatus } from '../Model/order.model';
-function loadOrders(): Order[] {
-  const saved = localStorage.getItem('orders');
-  if (saved === null) {
-    return [];
-  }
-  try {
-    const parsed: unknown = JSON.parse(saved);
-    if (Array.isArray(parsed)) {
-      return parsed as Order[];
-    }
-  } catch {
-    // Corrupted data in localStorage, start with an empty list.
-  }
-  return [];
-}
+import { HttpClient } from '@angular/common/http';
+import { API_URL } from '../api-url';
 
 @Service()
 export class OrderService {
-  readonly #orders = signal<Order[]>(loadOrders());
+  readonly #http = inject(HttpClient);
+  readonly #orders = signal<Order[]>([]);
   readonly orders = this.#orders.asReadonly();
   readonly #persist = effect(() => {
     localStorage.setItem('orders', JSON.stringify(this.#orders()));
   });
 
-  createOrder(input: NewOrder): Order {
+  constructor() {
+    this.load();
+  }
+  load() {
+    this.#http.get<Order[]>(`${API_URL}/orders`).subscribe({
+      next: (orders) => {
+        this.#orders.set(orders);
+      },
+    });
+  }
+  createOrder(input: NewOrder) {
     const order: Order = { ...input, id: crypto.randomUUID(), status: 'new' };
-    this.#orders.update((oldOrders) => [...oldOrders, order]);
-    return order;
+    return this.#http.post<Order>(`${API_URL}/orders`, order);
+  }
+  addOrder(order: Order) {
+    this.#orders.update((orders) => [...orders, order]);
   }
   getById(id: string): Order | undefined {
     return this.#orders().find((order) => order.id === id);

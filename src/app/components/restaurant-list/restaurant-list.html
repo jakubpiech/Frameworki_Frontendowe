@@ -45,7 +45,7 @@
       <p>Unable to load restaurants.</p>
       <button type="button" (click)="retry()">Retry</button>
     }
-    @case ('Empty') {
+    @case ('NotFound') {
       <p>Brak dostępnych restauracji.</p>
     }
     @case ('Success') {

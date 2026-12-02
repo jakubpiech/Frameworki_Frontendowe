@@ -11,7 +11,7 @@
     @for (order of orders(); track order.id) {
       <tr>
         <td>{{ order.restaurantName }}</td>
-        <td>{{ order.totalToPay | number: '1.2-2' }}zł</td>
+        <td>{{ order.totalToPay | currency: ' PLN' : 'symbol' : '1.2-2' }}</td>
         <td>{{ statusLabels[order.status] }}</td>
         <td><a [routerLink]="['/orders', order.id]">Szczegóły</a></td>
       </tr>

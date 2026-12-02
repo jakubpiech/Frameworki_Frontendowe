@@ -1,12 +1,12 @@
 import { Component, computed, inject, input } from '@angular/core';
 import { ORDER_STATUS, ORDER_STATUS_DISPLAY } from '../../Model/order.model';
-import { DecimalPipe } from '@angular/common';
+import { CurrencyPipe, DecimalPipe } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { AuthService } from '../../services/auth-service';
 import { OrderService } from '../../services/order-service';
 
 @Component({
-  imports: [DecimalPipe, RouterLink],
+  imports: [DecimalPipe, RouterLink, CurrencyPipe],
   selector: 'app-order-details',
   styleUrl: './order-details.scss',
   templateUrl: './order-details.html',

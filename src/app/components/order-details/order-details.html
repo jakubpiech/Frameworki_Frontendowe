@@ -54,9 +54,9 @@
     </tbody>
   </table>
 
-  <p>Suma zamówienia: {{ selectedOrder.orderPrice | number: '1.2-2' }}zł</p>
-  <p>Koszt dostawy: {{ selectedOrder.deliveryFee | number: '1.2-2' }}zł</p>
-  <p>Kwota do zapłaty: {{ selectedOrder.totalToPay | number: '1.2-2' }}zł</p>
+  <p>Suma zamówienia: {{ selectedOrder.orderPrice | currency: 'PLN' : 'symbol' : '1.2-2' }}</p>
+  <p>Koszt dostawy: {{ selectedOrder.deliveryFee | currency: 'PLN' : 'symbol' : '1.2-2' }}</p>
+  <p>Kwota do zapłaty: {{ selectedOrder.totalToPay | currency: 'PLN' : 'symbol' : '1.2-2' }}</p>
 } @else {
   <p>Nie znaleziono zamówienia.</p>
 }

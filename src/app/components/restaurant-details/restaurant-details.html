@@ -1,77 +1,106 @@
-@if (restaurantDetails(); as restaurantDetails) {
-  <header>
-    <h1>{{ restaurantDetails.name }}</h1>
-    <p>Opis: {{ restaurantDetails.description }}</p>
-  </header>
-  <section>
-    <div class="cousineType">Kuchnia: {{ restaurantDetails.cuisine }}</div>
-    <div class="image">
-      <img [src]="restaurantDetails.imageUrl" [alt]="restaurantDetails.name" decoding="async" />
-    </div>
-    <div class="rating">Ocena: {{ restaurantDetails.rating }}</div>
-    <div class="delivery-time-min">
-      Min czas dostawy: {{ restaurantDetails.deliveryTimeMin }}min
-    </div>
-    <div class="delivery-time-max">
-      Max czas dostawy: {{ restaurantDetails.deliveryTimeMax }}min
-    </div>
-    <div class="delivery-cost">Koszt dostawy: {{ restaurantDetails.deliveryFee }}zł</div>
-    <div class="minimum-order-value">
-      Minimalna wartość zamówienia: {{ restaurantDetails.minimumOrderValue }}zł
-    </div>
-    <div class="address">Adres: {{ restaurantDetails.address }}</div>
-    <section class="menu-section">
-      <div class="menu-header">
-        <h1>Menu</h1>
-        <a routerLink="/restaurants" class="btn back-button">← Wróć do listy restauracji</a>
-      </div>
-      @if (pendingProduct()) {
-        <div role="alert">
-          <p>Masz już dodany produkt z innej restauracji, co chcesz zrobić?</p>
-          <button type="button" (click)="cancelAdding()">Anuluj Dodawanie nowego produktu</button>
-          <button type="button" (click)="replaceCart()">
-            Anuluj bieżące zamówienie i dodaj nowe
-          </button>
+@switch (status()) {
+  @case ('Loading') {
+    <p role="status">Ładowanie restauracji...</p>
+  }
+  @case ('NotFound') {
+    <p role="alert">Nie znaleziono restauracji o podanym ID.</p>
+    <a routerLink="/restaurants" class="btn back-button">← Wróć do listy restauracji</a>
+  }
+  @case ('Error') {
+    <p role="alert">Unable to load data.</p>
+    <button type="button" (click)="retry()">Retry</button>
+  }
+  @case ('Success') {
+    @if (restaurantDetails(); as restaurantDetails) {
+      <header>
+        <h1>{{ restaurantDetails.name }}</h1>
+        <p>Opis: {{ restaurantDetails.description }}</p>
+      </header>
+      <section>
+        <div class="cousineType">Kuchnia: {{ restaurantDetails.cuisine }}</div>
+        <div class="image">
+          <img [src]="restaurantDetails.imageUrl" [alt]="restaurantDetails.name" decoding="async" />
         </div>
-      }
-      @for (menu of menuCategories(); track menu.id) {
-        <div>
-          <h2>{{ menu.name }}</h2>
-          @for (product of menu.products; track product.id) {
-            <section [class.unavailable]="!product.isAvailable">
-              <h4>{{ product.name }}</h4>
-              <h6>{{ product.description }}</h6>
-              <div>
-                <p>Cena: {{ product.price }}zł</p>
-                <p>
-                  <img
-                    [src]="product.imageUrl"
-                    [alt]="product.name"
-                    loading="lazy"
-                    decoding="async"
-                  />
-                </p>
-                <div class="product-actions">
-                  <button
-                    [disabled]="!product.isAvailable"
-                    class="add-to-cart"
-                    (click)="addToCart(product)"
-                  >
-                    Dodaj do Koszyka
-                  </button>
-                  @if (product.isAvailable) {
-                    <span class="availability-badge available">Dostępne</span>
-                  } @else {
-                    <span class="availability-badge not-available">Niedostępne</span>
+        <div class="rating">Ocena: {{ restaurantDetails.rating }}</div>
+        <div class="delivery-time-min">
+          Min czas dostawy: {{ restaurantDetails.deliveryTimeMin }}min
+        </div>
+        <div class="delivery-time-max">
+          Max czas dostawy: {{ restaurantDetails.deliveryTimeMax }}min
+        </div>
+        <div class="delivery-cost">Koszt dostawy: {{ restaurantDetails.deliveryFee }}zł</div>
+        <div class="minimum-order-value">
+          Minimalna wartość zamówienia: {{ restaurantDetails.minimumOrderValue }}zł
+        </div>
+        <div class="address">Adres: {{ restaurantDetails.address }}</div>
+        <section class="menu-section">
+          <div class="menu-header">
+            <h1>Menu</h1>
+            <a routerLink="/restaurants" class="btn back-button">← Wróć do listy restauracji</a>
+          </div>
+          @if (pendingProduct()) {
+            <div role="alert">
+              <p>Masz już dodany produkt z innej restauracji, co chcesz zrobić?</p>
+              <button type="button" (click)="cancelAdding()">
+                Anuluj Dodawanie nowego produktu
+              </button>
+              <button type="button" (click)="replaceCart()">
+                Anuluj bieżące zamówienie i dodaj nowe
+              </button>
+            </div>
+          }
+          @switch (categoriesLoading()) {
+            @case ('Loading') {
+              <p role="status">Loading menu…</p>
+            }
+            @case ('Error') {
+              <p role="alert">Unable to load data.</p>
+            
+            }
+            @case ('NotFound') {
+              <p>This restaurant has no menu yet.</p>
+            }
+            @case ('Success') {
+              @for (menu of menuCategories(); track menu.id) {
+                <div>
+                  <h2>{{ menu.name }}</h2>
+                  @for (product of menu.products; track product.id) {
+                    <section [class.unavailable]="!product.isAvailable">
+                      <h4>{{ product.name }}</h4>
+                      <h6>{{ product.description }}</h6>
+                      <div>
+                        <p>Cena: {{ product.price }}zł</p>
+                        <p>
+                          <img
+                            [src]="product.imageUrl"
+                            [alt]="product.name"
+                            loading="lazy"
+                            decoding="async"
+                          />
+                        </p>
+                        <div class="product-actions">
+                          <button
+                            [disabled]="!product.isAvailable"
+                            class="add-to-cart"
+                            (click)="addToCart(product)"
+                          >
+                            Dodaj do Koszyka
+                          </button>
+                          @if (product.isAvailable) {
+                            <span class="availability-badge available">Dostępne</span>
+                          } @else {
+                            <span class="availability-badge not-available">Niedostępne</span>
+                          }
+                        </div>
+                      </div>
+                    </section>
                   }
                 </div>
-              </div>
-            </section>
+              }
+            }
           }
-        </div>
-      }
-    </section>
-  </section>
-} @else {
-  <p>Nie znaleziono restauracji o podanym ID.</p>
+        </section>
+      </section>
+    }
+  }
 }

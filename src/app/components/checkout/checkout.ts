@@ -13,6 +13,7 @@ import { ORDER_PAYMENT_METHODS } from '../../Model/order.model';
   templateUrl: './checkout.html',
 })
 export class Checkout {
+  readonly sending = signal(false);
   readonly #order = inject(OrderService);
   readonly #router = inject(Router);
   readonly #auth = inject(AuthService);
@@ -45,6 +46,9 @@ export class Checkout {
   });
   onSubmit(event: Event) {
     event.preventDefault();
+    if (this.sending()) {
+      return;
+    }
     this.errorMessage.set('');
     if (this.orderForm().invalid()) {
       this.errorMessage.set('Please fill all required fields');
@@ -63,31 +67,41 @@ export class Checkout {
       this.errorMessage.set('Wybierz metode płatności');
       return;
     }
-
-    this.#order.createOrder({
-      userId: user.id,
-      restaurantId: restaurant.id,
-      restaurantName: restaurant.name,
-      cartItems: this.#cart.items(),
-      orderPrice: this.#cart.orderPrice(),
-      deliveryFee: this.#cart.deliveryFee(),
-      totalToPay: this.#cart.totalToPay(),
-      userName: data.userName,
-      userSurname: data.userSurname,
-      email: data.email,
-      phoneNumber: data.phoneNumber,
-      paymentMethod: paymentMethod,
-      address: {
-        street: data.street,
-        apartmentNumber: data.apartmentNumber,
-        buildingNumber: data.buildingNumber,
-        postalCode: data.postalCode,
-        city: data.city,
-      },
-    });
-
-    this.#cart.clear();
-    this.#router.navigateByUrl('/orders');
+     this.sending.set(true);
+     this.errorMessage.set(null);
+    this.#order
+      .createOrder({
+        userId: user.id,
+        restaurantId: restaurant.id,
+        restaurantName: restaurant.name,
+        cartItems: this.#cart.items(),
+        orderPrice: this.#cart.orderPrice(),
+        deliveryFee: this.#cart.deliveryFee(),
+        totalToPay: this.#cart.totalToPay(),
+        userName: data.userName,
+        userSurname: data.userSurname,
+        email: data.email,
+        phoneNumber: data.phoneNumber,
+        paymentMethod: paymentMethod,
+        address: {
+          street: data.street,
+          apartmentNumber: data.apartmentNumber,
+          buildingNumber: data.buildingNumber,
+          postalCode: data.postalCode,
+          city: data.city,
+        },
+      })
+      .subscribe({
+        next: (order) => {
+          this.#order.addOrder(order);
+          this.#cart.clear();
+          this.#router.navigateByUrl('/orders');
+        },
+        error: () => {
+          this.sending.set(false);
+          this.errorMessage.set('Failed to create order. Please try again later.');
+        },
+      });
   }
   fillFromProfile() {
     const user = this.#auth.currentUser();

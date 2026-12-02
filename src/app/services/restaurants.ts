@@ -18,7 +18,7 @@ export class Restaurants {
     this.#http.get<Restaurant[]>(`${API_URL}/restaurants`).subscribe({
       next: (data) => {
         if (data.length === 0) {
-          this.#loading.set('Empty');
+          this.#loading.set('NotFound');
           return;
         }
         this.#restaurants.set(data);
@@ -28,6 +28,14 @@ export class Restaurants {
         this.#loading.set('Error');
       },
     });
+  }
+  getOne(id: number) {
+    return this.#http.get<Restaurant>(`${API_URL}/restaurants/${id}`);
+  }
+  findDetails(restaurant: Restaurant) {
+    this.#restaurants.update((list) =>
+      list.some((some) => some.id === restaurant.id) ? list : [...list, restaurant],
+    );
   }
   getById(id: number) {
     return this.#restaurants().find((restaurant) => restaurant.id === id);

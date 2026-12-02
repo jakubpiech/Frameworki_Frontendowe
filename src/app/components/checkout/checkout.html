@@ -54,6 +54,8 @@
   @if (orderForm.paymentMethod().touched() && orderForm.paymentMethod().invalid()) {
     <p role="alert">{{ orderForm.paymentMethod().errors()[0].message }}</p>
   }
-  <p role="alert">{{ errorMessage() }}</p>
-  <button type="submit">Dalej</button>
+  @if (errorMessage()) {
+    <p role="alert">{{ errorMessage() }}</p>
+  }
+  <button type="submit" [disabled]="sending()">Złóż zamówienie</button>
 </form>

@@ -1,1 +1,1 @@
-export type loadStatus = 'Loading' | 'Success' | 'Error' | 'Empty';
+export type loadStatus = 'Loading' | 'Success' | 'Error' | 'NotFound';

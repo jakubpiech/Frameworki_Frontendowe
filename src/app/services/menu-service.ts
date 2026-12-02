@@ -1,14 +1,12 @@
-import { Service, signal } from '@angular/core';
+import { inject, Service, signal } from '@angular/core';
 import { Cuisine, MenuCategory } from '../Model/restaurant.model';
-import menuCategories from '../../data/menu.json';
+import { API_URL } from '../api-url';
+import { HttpClient } from '@angular/common/http';
 
 @Service()
 export class MenuService {
-  private menuCategories = signal(menuCategories as MenuCategory[]);
-  getAll() {
-    return this.menuCategories();
-  }
+  readonly #http = inject(HttpClient);
   getByCuisine(cuisine: Cuisine) {
-    return this.menuCategories().filter((category) => category.cuisine === cuisine);
+    return this.#http.get<MenuCategory[]>(`${API_URL}/categories`, { params: { cuisine } });
   }
 }
